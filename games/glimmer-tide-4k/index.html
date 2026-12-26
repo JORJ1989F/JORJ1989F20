@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Produced by Jack Orville Rose Jr -->
+<meta name="author" content="Jack Orville Rose Jr">
+<meta name="producer" content="Produced by Jack Orville Rose Jr">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glimmer Tide Remastered</title><link rel="icon" href="art/icon.png"><script src="../shared/needs3d.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<!-- speed -->
+<link rel="modulepreload" href="./kit/app.js">
+<link rel="modulepreload" href="./kit/gfx.js">
+<link rel="modulepreload" href="./kit/mean.js">
+<link rel="modulepreload" href="./kit/nature.js">
+<link rel="modulepreload" href="./kit/puff.js">
+<link rel="modulepreload" href="./kit/sea.js">
+<link rel="modulepreload" href="./kit/top.js">
+<link rel="modulepreload" href="./kit/toy.js">
+<link rel="modulepreload" href="./vendor/addons/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="./vendor/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="./vendor/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="modulepreload" href="./view.js">
+<link rel="prefetch" href="./tex/noise.png">
+<!-- /speed -->
+<style>
+:root{color-scheme:dark;--ink:#d6ebff;--gold:#ffc878;--line:#2a5275;--panel:rgba(4,12,22,.84)}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:#02050a;overflow:hidden;font-family:Georgia,'Times New Roman',serif;color:var(--ink);user-select:none;touch-action:manipulation}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#padHint{transition:opacity .4s}
+#ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#ui.hide{display:none}
+.panel{pointer-events:auto;text-align:center;background:var(--panel);padding:26px 34px;border:1px solid var(--line);box-shadow:0 0 40px rgba(0,0,0,.6),inset 0 0 30px rgba(60,120,170,.08);width:min(92vw,470px);max-height:92vh;overflow:auto}
+.hide{display:none!important}
+h1{font-weight:normal;letter-spacing:.22em;margin:0 0 6px;font-size:clamp(26px,5vw,40px);color:#fff3d6;text-shadow:0 0 18px rgba(255,200,120,.35)}
+h2{font-weight:normal;letter-spacing:.2em;font-size:18px;margin:4px 0 14px;color:var(--gold)}
+p{margin:8px 0;line-height:1.55;color:#8fb3d1;font-size:15px}
+#ui button{display:block;width:100%;max-width:300px;margin:8px auto;background:linear-gradient(#0c2338,#081829);color:var(--ink);border:1px solid #3d6a8f;padding:11px 18px;min-height:44px;cursor:pointer;letter-spacing:.12em;font:inherit;font-size:15px}
+#ui button:hover,#ui button:focus-visible{outline:none;border-color:var(--gold);box-shadow:0 0 14px rgba(255,200,120,.25);color:#fff}
+#ui button:disabled{opacity:.3;cursor:default;box-shadow:none;border-color:#3d6a8f}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0;font-size:15px}
+.row label{min-width:110px;text-align:left}
+input[type=range]{flex:1;accent-color:#ffc878}
+.keys{text-align:left;font-size:14px;line-height:1.9;color:#a9c7de}
+.keys b{color:var(--gold);font-weight:normal;display:inline-block;min-width:130px}
+.small{font-size:12px;color:#6d8fab}
+#prompt{color:var(--gold);letter-spacing:.2em;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+#bar{height:3px;background:#12283d;margin:18px auto;width:min(60vw,320px);position:relative;overflow:hidden}
+#barFill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+#lightBtn{cursor:pointer;font:inherit;position:fixed;right:18px;bottom:18px;width:84px;height:84px;border-radius:0;padding:0;margin:0;max-width:none;background:rgba(255,200,120,.1);border:1px solid var(--gold);color:#ffd9a0;font-size:12px;letter-spacing:.1em;pointer-events:auto}
+#view{z-index:0}#c{z-index:1}#ui,#lightBtn,#padHint{z-index:3}#lightBtn{bottom:44px}.panel{background:rgba(4,12,22,.80);border-width:2px}
+</style>
+</head>
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+<canvas id="c"></canvas>
+<div id="padHint" style="position:fixed;left:0;right:0;bottom:6px;text-align:center;font-size:12px;color:#8fb3d1;pointer-events:none;opacity:0"></div>
+<button id="lightBtn" class="hide" aria-label="Light">LIGHT</button>
+<div id="ui">
+  <div class="panel" id="pLoad">
+    <h1>GLIMMER TIDE</h1>
+    <div id="bar"><div id="barFill"></div></div>
+    <p class="small" id="loadMsg">Trimming the lantern&hellip;</p>
+    <p id="prompt" class="hide">PRESS ANY BUTTON</p>
+    <p class="small">Produced by Jack Orville Rose Jr</p>
+  </div>
+  <div class="panel hide" id="pTitle">
+    <h1>GLIMMER TIDE</h1>
+    <p>The sea is full of things that prefer the dark.</p>
+    <p id="bestLine"></p>
+    <p class="small">Produced by Jack Orville Rose Jr</p>
+    <button id="bPlay">New voyage</button>
+    <button id="bCont">Continue</button>
+    <button data-open="pSettings">Settings</button>
+    <button data-open="pControls">Controls</button>
+  </div>
+  <div class="panel hide" id="pPause">
+    <h1>PAUSED</h1>
+    <button id="bResume">Resume</button>
+    <button data-open="pSettings">Settings</button>
+    <button data-open="pControls">Controls</button>
+    <button id="bMenu">Title</button>
+  </div>
+  <div class="panel hide" id="pOver">
+    <h1>LIGHTS OUT</h1>
+    <p id="overText"></p>
+    <button id="bRetry">Sail again</button>
+    <button id="bMenu2">Title</button>
+  </div>
+  <div class="panel hide" id="pSettings">
+    <h2>SETTINGS</h2>
+    <div class="row"><label for="vMaster">Master</label><input type="range" min="0" max="1" step="0.05" id="vMaster"></div>
+    <div class="row"><label for="vMusic">Music</label><input type="range" min="0" max="1" step="0.05" id="vMusic"></div>
+    <div class="row"><label for="vSfx">Effects</label><input type="range" min="0" max="1" step="0.05" id="vSfx"></div>
+    <button id="bMuteAll">Mute all: off</button>
+    <button id="bShake">Screen shake: on</button>
+    <button id="bErase">Erase save data</button>
+    <button data-back>Back</button>
+  </div>
+  <div class="panel hide" id="pControls">
+    <h2>CONTROLS</h2>
+    <div class="keys">
+      <div><b>Move</b> Arrows / WASD, drag, left stick</div>
+      <div><b>Light</b> Hold Space / Shift, A or RT, LIGHT button</div>
+      <div><b>Pause</b> P / Esc, Start</div>
+      <div><b>Menus</b> Arrows / Tab, D-pad or stick, A to select</div>
+      <div><b>Back</b> Esc, B</div>
+      <div><b>Mute</b> M</div>
+      <div><b>Camera</b> C</div>
+    </div>
+    <p class="small">Burn shadows by holding the light near them. Collect flares to refill oil.</p>
+    <button data-back>Back</button>
+  </div>
+</div>
+<script src="game.js"></script>
+<script src="../shared/stamp.js" data-updated="2026-12-26 15:38 ET"></script>
+<script type="module" src="view.js"></script>
+</body></html>

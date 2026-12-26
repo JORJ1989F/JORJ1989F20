@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<!-- Produced by Jack Orville Rose Jr -->
+<meta name="author" content="Jack Orville Rose Jr">
+<meta name="producer" content="Produced by Jack Orville Rose Jr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tidewright Remastered</title><link rel="icon" href="art/icon.png"><script src="../shared/needs3d.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<!-- speed -->
+<link rel="modulepreload" href="./kit/app.js">
+<link rel="modulepreload" href="./kit/gfx.js">
+<link rel="modulepreload" href="./kit/mean.js">
+<link rel="modulepreload" href="./kit/nature.js">
+<link rel="modulepreload" href="./kit/photo.js">
+<link rel="modulepreload" href="./kit/puff.js">
+<link rel="modulepreload" href="./kit/sea.js">
+<link rel="modulepreload" href="./kit/top.js">
+<link rel="modulepreload" href="./kit/toy.js">
+<link rel="modulepreload" href="./vendor/addons/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="./vendor/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="./vendor/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="modulepreload" href="./view.js">
+<link rel="prefetch" href="./tex/noise.png">
+<!-- /speed -->
+<style>
+:root{color-scheme:dark;--ink:#04070f;--bone:#e9dfc4;--amber:#ffb347;--dim:#7f8fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--bone);font-family:Georgia,"Times New Roman",serif;overflow:hidden;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(4,7,15,.55),rgba(4,7,15,.9));padding:16px;animation:in .5s ease}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.p{max-width:440px;width:100%}
+h1{white-space:nowrap;font-size:clamp(30px,min(9vw,17vh),84px);font-weight:400;letter-spacing:.2em;margin:0 0 6px;color:var(--amber);text-shadow:0 0 40px rgba(255,179,71,.5)}
+h2{font-size:32px;font-weight:400;margin:0 0 6px;color:var(--amber);letter-spacing:.04em}
+p{line-height:1.6;margin:6px 0 16px;font-size:17px}
+.dim{color:var(--dim);font-style:italic}
+#ui button{display:block;width:100%;text-align:left;background:none;border:0;border-left:2px solid #2a3750;color:var(--bone);font:inherit;font-size:21px;padding:10px 16px;margin:5px 0;cursor:pointer;transition:all .15s}
+#ui button:hover,#ui button:focus-visible,#ui button:focus{border-color:var(--amber);color:var(--amber);outline:none;background:linear-gradient(90deg,rgba(255,179,71,.14),transparent);padding-left:24px}
+#ui button small{display:block;font-size:14px;color:var(--dim)}
+#lb{height:3px;background:#16203a;margin:18px 0 10px}#li{display:block;height:100%;width:0;background:var(--amber);box-shadow:0 0 12px var(--amber);transition:width .2s}
+.t{position:fixed;display:none;background:rgba(4,7,15,.55);border:2px solid var(--amber);color:var(--bone);font:inherit;text-align:center;padding:0;width:auto}
+#fb{right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:84px;height:84px;border-radius:0;font-size:16px}
+#pb{right:14px;top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:0;font-size:16px;border-color:var(--dim)}
+#view{z-index:0}#c{z-index:1}#ui{z-index:3;background:linear-gradient(90deg,rgba(4,7,15,.88),rgba(4,7,15,.55) 45%,rgba(4,7,15,.05))}.t{z-index:2;cursor:pointer}#fb{bottom:calc(44px + env(safe-area-inset-bottom,0px))}
+#fb small{display:block;font-size:14px}
+#ui button img{width:92px;height:92px;float:left;margin:-4px 16px -4px 0;background:#0b1422;border:1px solid #2a3750}#ui button:has(img){min-height:112px;box-sizing:border-box;padding-top:14px;background:rgba(8,14,26,.6)}#ui button:has(img) small{padding-top:4px}
+@media(min-aspect-ratio:5/4){#ui{justify-content:flex-start;padding-left:8vw}}
+</style></head><body>
+<canvas id="view" aria-hidden="true"></canvas><canvas id="c"></canvas><div id="ui"></div>
+<button class="t" id="fb" onpointerdown="event.stopPropagation();flare()">Flare<small id="fn"></small></button>
+<button class="t" id="pb" aria-label="Pause" onpointerdown="event.stopPropagation()" onclick="pause()">II</button>
+<script src="game.js"></script>
+<script src="../shared/stamp.js" data-updated="2026-12-26 15:38 ET"></script>
+<script type="module" src="view.js"></script>
+</body></html>
