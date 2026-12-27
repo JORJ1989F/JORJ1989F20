@@ -39,7 +39,7 @@ hg.gain.value=G&&sc==="play"?(G.foc?.05:.02):0;hum.frequency.value=G&&G.foc?165:
 function sfx(n){if(!ac)return;try{({tick:()=>tn(900,.04,"square",.04),ok:()=>tn(520,.12,"triangle",.12,260),back:()=>tn(400,.1,"triangle",.1,-150),
 kill:()=>tn(330,.25,"triangle",.14,-180),save:()=>{tn(523,.3,"sine",.15);setTimeout(()=>tn(784,.4,"sine",.13),120);setTimeout(()=>tn(1047,.5,"sine",.1),240)},
 flare:()=>{nz(.9,300,2500,.25);tn(150,.7,"sawtooth",.08,-90)},hurt:()=>{tn(80,.5,"square",.2,-40);nz(.4,800,100,.2)},wave:()=>{tn(196,1.2,"sine",.15);tn(294,1.4,"sine",.1)},over:()=>{tn(196,2,"sine",.2,-120);tn(98,2.5,"triangle",.2,-40)}})[n]()}catch(e){}}
-function rum(a,d){if(!save.rumble||!PAD)return;try{PAD.vibrationActuator&&PAD.vibrationActuator.playEffect("dual-rumble",{duration:d,strongMagnitude:a,weakMagnitude:a})}catch(e){}}
+function rum(a,d){window.Rumble&&Rumble.phone(a,d);if(!save.rumble||!PAD)return;try{PAD.vibrationActuator&&PAD.vibrationActuator.playEffect("dual-rumble",{duration:d,strongMagnitude:a,weakMagnitude:a})}catch(e){}}
 /* ---------- gamepad ---------- */
 let PAD=null,pp={};
 function pad_(){const o={on:false,aim:null},L=navigator.getGamepads?navigator.getGamepads():[];PAD=null;for(const q of L)if(q&&q.connected){PAD=q;break}
