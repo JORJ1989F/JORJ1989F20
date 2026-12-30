@@ -30,6 +30,10 @@ vec3 fogIt(vec3 c,vec3 p){vec4 a=airAt(p);return mix(c,a.rgb,a.a);}
 `;
 /* shadows: look for what blocks the light first, then blur more the further away it is */
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace(/float getShadow\([\s\S]*?\n\t}\n/, `
+ #ifndef SHB
+ #define SHB 6
+ #define SHT 12
+ #endif
  uniform float uPen;
  float ignS(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
  vec2 vog(float i,float n,float a){float r=sqrt((i+.5)/n),t=i*2.39996323+a;return vec2(cos(t),sin(t))*r;}
@@ -46,10 +50,12 @@ const RPF = THREE.ShaderChunk.lights_physical_pars_fragment
   .replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float ndl=dot(geometryNormal,directLight.direction);float dotNL=saturate(ndl);float dW=saturate((ndl+uFol.y)/(1.+uFol.y));float dT=uFol.x*(.35+1.6*pow(saturate(dot(-geometryViewDir,directLight.direction)),3.))*saturate(.7-ndl*.6);')
   .replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n}', '{vec3 al=material.diffuseColor;reflectedLight.directDiffuse+=directLight.color*(BRDF_Lambert(al)*dW+BRDF_Lambert(al)*uFolC*dT);}\n}');
 let nid = 0;
+/* two materials that ask for the same shader text share one shader. What cannot be compared (a function) keeps one of its own */
+const sameText = o => { if (o.keep) return null; const q = {}; for (const k in o) { const v = o[k]; if (k === 'uniforms' || v === undefined) continue; if (typeof v === 'function') return null; q[k] = v; } return 't' + JSON.stringify(q); };
 /* o: vpars, vobj (moves 'transformed' in object space), vworld (moves 'wp'), fpars, fcolor (diffuseColor), frough, fnormal ('normal' in view space, 'wN' in world space), fao, fend (outgoingLight), foliage:[through,wrap], uniforms, key */
 export function patch(m, o = {}) {
-  if (m.userData.kit) return m; m.userData.kit = o; m.fog = false; const was = o.keep ? m.onBeforeCompile : null, key = (o.key || 'k' + ++nid) + '|' + Q.SHB + '|' + Q.SHT; m.customProgramCacheKey = () => key;
-  m.onBeforeCompile = (s, r) => {
+  if (m.userData.kit) return m; m.userData.kit = o; m.fog = false; const was = o.keep ? m.onBeforeCompile : null, id = ++nid, key = (o.key || sameText(o) || 'k' + id) + '|' + Q.SHB + '|' + Q.SHT; let mine; m.customProgramCacheKey = () => o.key || m.onBeforeCompile === mine ? key : key + '#' + id;
+  mine = m.onBeforeCompile = (s, r) => {
     if (was) was.call(m, s, r); for (const k in U) s.uniforms[k] = U[k]; if (o.uniforms) Object.assign(s.uniforms, o.uniforms); if (o.foliage) { s.uniforms.uFol = S(new V2(...o.foliage)); s.uniforms.uFolC = S(col(o.through || '#d8ff70')); }
     let v = s.vertexShader, f = s.fragmentShader; const hd = `#define SHB ${Q.SHB}\n#define SHT ${Q.SHT}\n`;
     v = v.replace('#include <common>', '#include <common>\n' + AIR + 'varying vec3 vWP,vWN,vOP,vON;' + (o.vpars || ''))
@@ -209,7 +215,7 @@ export class Stage {
   prep(dt) {
     U.uT.value += dt; const f = this.focus, d = this.dir, s = this.sun, sc = s.shadow.camera, sp = this.span; const tx = sp * 2 / Q.shadow, right = new V3().crossVectors(new V3(0, 1, 0), d).normalize(), up = new V3().crossVectors(d, right), a = Math.round(f.dot(right) / tx) * tx - f.dot(right), b = Math.round(f.dot(up) / tx) * tx - f.dot(up), t = f.clone().addScaledVector(right, a).addScaledVector(up, b); s.target.position.copy(t); s.position.copy(t).addScaledVector(d, this.sfar * .5); s.target.updateMatrixWorld(); if (sc.right !== sp || sc.far !== this.sfar) { sc.left = sc.bottom = -sp; sc.right = sc.top = sp; sc.near = .5; sc.far = this.sfar; sc.updateProjectionMatrix(); }
     const L = this.lamps.filter(l => l.on && l.k > .01).map(l => { l.d = l.p.distanceToSquared(f) - l.r * l.r * 2; return l; }).sort((a, b) => a.d - b.d).slice(0, NL); U.uNL.value = L.length; L.forEach((l, i) => { U.uLP.value[i].set(l.p.x, l.p.y, l.p.z, l.r); U.uLC.value[i].set(l.c.r * l.k, l.c.g * l.k, l.c.b * l.k, l.f); });
-    if (this.dirty) { this.sky.env(this.scene); this.dirty--; }
+    { const n = performance.now(); this.envK = Math.min(4, (this.envK ?? 4) + (n - (this.envT || n)) / 140); this.envT = n; if (!this.cloudy && U.uNoise.value && U.uNoise.value.image && U.uNoise.value.image.width) { this.cloudy = true; this.dirty = Math.max(this.dirty, 1); } if (this.dirty && this.envK >= 1) { this.envK--; this.sky.env(this.scene); this.dirty--; } }
   }
   draw(dt = 0, out = null) { this.r.info.reset(); this.prep(dt); if (this.mirrorY !== null && Q.mirror) this.mirror.draw(this.scene, this.cam, this.mirrorY, this.W, this.H); this.post.draw(this.scene, this.cam, this.sun, out); }
   /* keep it smooth: a little less sharp when the card is behind, back up when it is not */
